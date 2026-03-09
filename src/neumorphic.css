@@ -1,0 +1,158 @@
+/* Dark Mode Neumorphic Override Class */
+.dark-neumorphic {
+  --color-nm-bg: var(--color-nm-dark-bg);
+  --color-nm-text: var(--color-nm-dark-text);
+  --color-nm-hl: var(--color-nm-dark-hl);
+  --color-nm-sh: var(--color-nm-dark-sh);
+}
+
+/* Neumorphic Utilities */
+@layer utilities {
+  .nm-flat {
+    background-color: var(--color-nm-bg);
+    box-shadow: 6px 6px 12px var(--color-nm-sh), -6px -6px 12px var(--color-nm-hl);
+  }
+  .nm-inset {
+    background-color: var(--color-nm-bg);
+    box-shadow: inset 4px 4px 8px var(--color-nm-sh), inset -4px -4px 8px var(--color-nm-hl);
+  }
+  .nm-flat-hover {
+    background-color: var(--color-nm-bg);
+    box-shadow: 6px 6px 12px var(--color-nm-sh), -6px -6px 12px var(--color-nm-hl);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .nm-flat-hover:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 10px 10px 20px var(--color-nm-sh), -10px -10px 20px var(--color-nm-hl);
+  }
+  .nm-button {
+    background-color: var(--color-nm-bg);
+    box-shadow: 6px 6px 12px var(--color-nm-sh), -6px -6px 12px var(--color-nm-hl);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .nm-button:active {
+    box-shadow: inset 4px 4px 8px var(--color-nm-sh), inset -4px -4px 8px var(--color-nm-hl);
+    transform: translateY(-2px) scale(1.04);
+  }
+  .nm-button:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+}
+
+/* Custom Animations */
+@keyframes waveShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+@keyframes float-icon {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes slide-bounce {
+  0% { transform: translateX(-50px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes counter-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.animate-waveShimmer {
+  animation: waveShimmer 2s linear infinite;
+}
+
+.animate-ripple {
+  animation: ripple 700ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-float-icon {
+  animation: float-icon 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-slide-bounce {
+  animation: slide-bounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-counter-pulse {
+  animation: counter-pulse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.reveal-up-transition {
+  transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-up-hidden {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.reveal-up-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(100px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-down {
+  animation: fadeDown 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom Scrollbar matching Neumorphic style */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 14px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-nm-bg);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-nm-sh);
+  border-radius: 10px;
+  border: 4px solid var(--color-nm-bg);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #8c9bb0;
+}
+.custom-scrollbar::-webkit-scrollbar-button:vertical:decrement {
+  background: url('data:image/svg+xml;utf8,<svg fill="%23a3b1c6" height="10" viewBox="0 0 24 24" width="10" xmlns="http://www.w3.org/2000/svg"><path d="M7 14l5-5 5 5z"/></svg>') no-repeat center center;
+  height: 20px;
+}
+.custom-scrollbar::-webkit-scrollbar-button:vertical:increment {
+  background: url('data:image/svg+xml;utf8,<svg fill="%23a3b1c6" height="10" viewBox="0 0 24 24" width="10" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat center center;
+  height: 20px;
+}
+
+/* Dark mode scrollbar */
+.dark-neumorphic .custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-nm-dark-bg);
+}
+.dark-neumorphic .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-nm-dark-sh);
+  border-color: var(--color-nm-dark-bg);
+}
+.dark-neumorphic .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #3b3f5c;
+}
+.dark-neumorphic .custom-scrollbar::-webkit-scrollbar-button:vertical:decrement {
+  background: url('data:image/svg+xml;utf8,<svg fill="%232a2d42" height="10" viewBox="0 0 24 24" width="10" xmlns="http://www.w3.org/2000/svg"><path d="M7 14l5-5 5 5z"/></svg>') no-repeat center center;
+}
+.dark-neumorphic .custom-scrollbar::-webkit-scrollbar-button:vertical:increment {
+  background: url('data:image/svg+xml;utf8,<svg fill="%232a2d42" height="10" viewBox="0 0 24 24" width="10" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat center center;
+}
