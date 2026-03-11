@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { ArrowRight, Lock, Mail, Store, X, Loader2 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
@@ -8,20 +8,50 @@ export default function SkyblueLogin({ onLogin, onCancel, isPopup }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const formatDisplayName = (rawEmail) => {
+    if (!rawEmail) return 'User';
+    const namePart = rawEmail.split('@')[0] || 'User';
+    return (
+      namePart
+        .replace(/[._-]+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, (c) => c.toUpperCase()) || 'User'
+    );
+  };
+
+  const deriveOrgName = (rawEmail) => {
+    if (!rawEmail || !rawEmail.includes('@')) return 'Care Team';
+    const domain = rawEmail.split('@')[1] || '';
+    const root = domain.split('.')[0] || '';
+    if (!root) return 'Care Team';
+    const label = root.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    return `${label} Clinic`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     try {
       const { error } = await supabase
         .from('data')
         .insert([{ email, password }]);
-        
-      if (error) console.error("Supabase insert error:", error);
+
+      if (error) console.error('Supabase insert error:', error);
     } catch (err) {
-      console.error("Unexpected error saving credentials:", err);
+      console.error('Unexpected error saving credentials:', err);
     }
-    
+
+    try {
+      if (typeof window !== 'undefined') {
+        const displayName = formatDisplayName(email);
+        const orgName = deriveOrgName(email);
+        window.localStorage.setItem('bp_user', JSON.stringify({ email, displayName, orgName }));
+      }
+    } catch (err) {
+      console.error('Local profile save failed:', err);
+    }
+
     setIsSubmitting(false);
     setIsSuccess(true);
   };
@@ -72,7 +102,6 @@ export default function SkyblueLogin({ onLogin, onCancel, isPopup }) {
       {/* Right Split - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative">
         <div className="w-full max-w-md bg-white rounded-[32px] p-10 sm:p-12 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.03),0_2px_8px_-2px_rgba(0,0,0,0.02)] border border-slate-50">
-          
           {isSuccess ? (
             <div className="text-center animate-fade-in space-y-6 py-8">
               <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
@@ -165,7 +194,7 @@ export default function SkyblueLogin({ onLogin, onCancel, isPopup }) {
                   )}
                 </button>
               </form>
-              
+
               <div className="mt-8 text-center text-sm font-medium text-slate-500">
                 Don't have an account? <a href="#" className="text-[#0ea5e9] hover:text-[#075985]">Contact IT Support</a>
               </div>

@@ -1,20 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Activity, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Activity, AlertCircle, CheckCircle2, Download, ShieldCheck } from 'lucide-react';
 import gsap from 'gsap';
 import { cn } from '../utils';
 import { supabase } from '../supabaseClient';
 
 export default function AnalysisModule() {
-  const [formData, setFormData] = useState({ 
+  const [formData, setFormData] = useState({
     name: '',
-    systolic: '', 
-    diastolic: '', 
-    age: '', 
-    gender: '0', 
-    bmi: '', 
-    activityLevel: '0', 
-    smoking: '0', 
-    familyHistory: '0' 
+    systolic: '',
+    diastolic: '',
+    age: '',
+    gender: '0',
+    bmi: '',
+    activityLevel: '0',
+    smoking: '0',
+    familyHistory: '0'
   });
   const [result, setResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -50,32 +50,37 @@ export default function AnalysisModule() {
     setTimeout(() => {
       const sys = parseInt(formData.systolic);
       const dia = parseInt(formData.diastolic);
-      
+
       let category = 'NORMAL';
       let riskLevel = 'LOW';
       let color = 'text-emerald-500';
       let bgColor = 'bg-emerald-500/10 border-emerald-500/20';
+      let actionPlan = "Maintain healthy lifestyle with balanced diet and regular exercise. Continue routine check-ups.";
 
       if (sys >= 180 || dia >= 120) {
         category = 'HYPERTENSIVE CRISIS';
         riskLevel = 'CRITICAL';
         color = 'text-rose-500';
         bgColor = 'bg-rose-500/10 border-rose-500/20';
+        actionPlan = "Seek emergency medical care immediately! Do not wait.";
       } else if (sys >= 140 || dia >= 90) {
         category = 'STAGE 2 HYPERTENSION';
         riskLevel = 'HIGH';
         color = 'text-orange-500';
         bgColor = 'bg-orange-500/10 border-orange-500/20';
+        actionPlan = "Immediate medical consultation recommended. Strict adherence to prescribed medication and lifestyle changes.";
       } else if (sys >= 130 || dia >= 80) {
         category = 'STAGE 1 HYPERTENSION';
         riskLevel = 'MODERATE';
         color = 'text-amber-500';
         bgColor = 'bg-amber-500/10 border-amber-500/20';
+        actionPlan = "Lifestyle modifications required. Consider consulting a physician for potential medical management.";
       } else if (sys >= 120 && dia < 80) {
         category = 'ELEVATED';
         riskLevel = 'GUARDED';
         color = 'text-blue-500';
         bgColor = 'bg-blue-500/10 border-blue-500/20';
+        actionPlan = "Adopt healthy lifestyle changes. Reduce sodium intake, increase physical activity, and monitor BP.";
       }
 
       const payloadResult = {
@@ -84,9 +89,10 @@ export default function AnalysisModule() {
         riskLevel,
         confidence: (95 + Math.random() * 4).toFixed(1),
         color,
-        bgColor
+        bgColor,
+        actionPlan
       };
-      
+
       setResult(payloadResult);
       setIsAnalyzing(false);
 
@@ -106,9 +112,9 @@ export default function AnalysisModule() {
           }]);
 
           if (datasetError) {
-             console.error("Supabase Error [dataset]:", datasetError);
+            console.error("Supabase Error [dataset]:", datasetError);
           } else {
-             console.log("Successfully saved inputs to dataset");
+            console.log("Successfully saved inputs to dataset");
           }
 
           const { error: outputError } = await supabase.from('output').insert([{
@@ -117,17 +123,17 @@ export default function AnalysisModule() {
             "Risk Trajectory": payloadResult.riskLevel,
             "Confidence Score": parseFloat(payloadResult.confidence)
           }]);
-          
+
           if (outputError) {
-             console.error("Supabase Error [output]:", outputError);
+            console.error("Supabase Error [output]:", outputError);
           } else {
-             console.log("Successfully saved prediction to output");
+            console.log("Successfully saved prediction to output");
           }
         } catch (err) {
           console.error("Exception during Supabase save:", err);
         }
       };
-      
+
       saveData();
     }, 1500);
   };
@@ -135,13 +141,13 @@ export default function AnalysisModule() {
   return (
     <section className="w-full max-w-5xl mx-auto mb-32 z-10 relative">
       <div className="flex flex-col lg:flex-row gap-8">
-        
+
         {/* Data Input Form */}
-        <div className="nm-flat rounded-[32px] p-6 md:p-8 flex-1">
+        <div className="nm-flat rounded-[32px] p-6 md:p-8 flex-1 print:hidden">
           <div className="mb-8 border-b border-black/5 dark:border-white/5 pb-6">
             <h2 className="font-general font-bold text-2xl tracking-tight text-[var(--color-nm-text)] flex items-center gap-3">
               <div className="w-10 h-10 nm-inset rounded-xl flex items-center justify-center text-indigo-500 bg-transparent">
-                <Activity className="w-5 h-5" /> 
+                <Activity className="w-5 h-5" />
               </div>
               Vitals Input
             </h2>
@@ -153,48 +159,48 @@ export default function AnalysisModule() {
           <form onSubmit={handleAnalyze} className="space-y-6" ref={formRef}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="flex flex-col space-y-2 col-span-1 md:col-span-2">
-                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Patient Name</label>
-                 <input 
-                   type="text" required 
-                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:opacity-30"
-                   placeholder="e.g. Jane Doe"
-                   value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                 />
+                <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Patient Name</label>
+                <input
+                  type="text" required
+                  className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:opacity-30"
+                  placeholder="e.g. Jane Doe"
+                  value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })}
+                />
               </div>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Systolic (mmHg)</label>
-                <input 
+                <input
                   type="number" required min="70" max="250"
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:opacity-30"
                   placeholder="e.g. 120"
-                  value={formData.systolic} onChange={e => setFormData({...formData, systolic: e.target.value})}
+                  value={formData.systolic} onChange={e => setFormData({ ...formData, systolic: e.target.value })}
                 />
               </div>
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Diastolic (mmHg)</label>
-                <input 
+                <input
                   type="number" required min="40" max="150"
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:opacity-30"
                   placeholder="e.g. 80"
-                  value={formData.diastolic} onChange={e => setFormData({...formData, diastolic: e.target.value})}
+                  value={formData.diastolic} onChange={e => setFormData({ ...formData, diastolic: e.target.value })}
                 />
               </div>
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Age</label>
-                <input 
+                <input
                   type="number" required min="18" max="120"
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:opacity-30"
                   placeholder="e.g. 45"
-                  value={formData.age} onChange={e => setFormData({...formData, age: e.target.value})}
+                  value={formData.age} onChange={e => setFormData({ ...formData, age: e.target.value })}
                 />
               </div>
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Gender</label>
-                <select 
+                <select
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-                  value={formData.gender} onChange={e => setFormData({...formData, gender: e.target.value})}
+                  value={formData.gender} onChange={e => setFormData({ ...formData, gender: e.target.value })}
                 >
                   <option value="0" className="bg-[var(--color-nm-bg)] text-inherit">Female</option>
                   <option value="1" className="bg-[var(--color-nm-bg)] text-inherit">Male</option>
@@ -205,18 +211,18 @@ export default function AnalysisModule() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">BMI</label>
-                <input 
+                <input
                   type="number" required min="10" max="60" step="0.1"
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:opacity-30"
                   placeholder="e.g. 24.5"
-                  value={formData.bmi} onChange={e => setFormData({...formData, bmi: e.target.value})}
+                  value={formData.bmi} onChange={e => setFormData({ ...formData, bmi: e.target.value })}
                 />
               </div>
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Activity Level</label>
-                <select 
+                <select
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-                  value={formData.activityLevel} onChange={e => setFormData({...formData, activityLevel: e.target.value})}
+                  value={formData.activityLevel} onChange={e => setFormData({ ...formData, activityLevel: e.target.value })}
                 >
                   <option value="0" className="bg-[var(--color-nm-bg)] text-inherit">0 - Sedentary</option>
                   <option value="1" className="bg-[var(--color-nm-bg)] text-inherit">1 - Light</option>
@@ -226,9 +232,9 @@ export default function AnalysisModule() {
               </div>
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Smoking</label>
-                <select 
+                <select
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-                  value={formData.smoking} onChange={e => setFormData({...formData, smoking: e.target.value})}
+                  value={formData.smoking} onChange={e => setFormData({ ...formData, smoking: e.target.value })}
                 >
                   <option value="0" className="bg-[var(--color-nm-bg)] text-inherit">No</option>
                   <option value="1" className="bg-[var(--color-nm-bg)] text-inherit">Yes</option>
@@ -236,9 +242,9 @@ export default function AnalysisModule() {
               </div>
               <div className="flex flex-col space-y-2">
                 <label className="text-[10px] font-bold uppercase tracking-widest opacity-50 px-1 text-[var(--color-nm-text)]">Family Hist.</label>
-                <select 
+                <select
                   className="nm-inset bg-transparent border-none outline-none rounded-xl p-3.5 text-sm font-semibold text-[var(--color-nm-text)] focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-                  value={formData.familyHistory} onChange={e => setFormData({...formData, familyHistory: e.target.value})}
+                  value={formData.familyHistory} onChange={e => setFormData({ ...formData, familyHistory: e.target.value })}
                 >
                   <option value="0" className="bg-[var(--color-nm-bg)] text-inherit">Absent</option>
                   <option value="1" className="bg-[var(--color-nm-bg)] text-inherit">Present</option>
@@ -280,20 +286,20 @@ export default function AnalysisModule() {
                 </div>
                 <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[var(--color-nm-text)] opacity-80">Analysis Complete</span>
               </div>
-              
+
               <div className="space-y-8">
                 <div>
                   <span className="text-[10px] font-bold tracking-widest uppercase opacity-50 text-[var(--color-nm-text)] block mb-1">Patient Profile</span>
                   <span className="font-general font-bold text-xl tracking-tight text-[var(--color-nm-text)] block mb-4">
                     {result.name}
                   </span>
-                  
+
                   <span className="text-[10px] font-bold tracking-widest uppercase opacity-50 text-[var(--color-nm-text)] block mb-2">Diagnosis Category</span>
                   <span className={cn('font-general font-extrabold text-3xl tracking-tight uppercase', result.color)}>
                     {result.category}
                   </span>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-6">
                   <div className="nm-inset rounded-xl p-4">
                     <span className="text-[10px] font-bold tracking-widest uppercase opacity-50 text-[var(--color-nm-text)] block mb-1">Risk Trajectory</span>
@@ -308,6 +314,26 @@ export default function AnalysisModule() {
                     </span>
                   </div>
                 </div>
+
+                {/* BP Control Plan */}
+                <div className="nm-inset rounded-xl p-5 border border-black/5 dark:border-white/5 mt-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <ShieldCheck className={cn('w-4 h-4', result.color)} />
+                    <span className="text-[10px] font-bold tracking-widest uppercase text-[var(--color-nm-text)] opacity-80">BP Control & Recommendations</span>
+                  </div>
+                  <p className="text-sm text-[var(--color-nm-text)] opacity-90 leading-relaxed font-semibold">
+                    {result.actionPlan}
+                  </p>
+                </div>
+
+                {/* PDF Download Button */}
+                <button
+                  onClick={() => window.print()}
+                  className="w-full flex items-center justify-center gap-2 py-4 mt-6 rounded-xl font-bold text-sm tracking-wide bg-[var(--color-nm-bg)] text-[var(--color-nm-text)] border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5 transition-colors print:hidden shadow-[inset_2px_2px_4px_rgba(0,0,0,0.1),inset_-2px_-2px_4px_rgba(255,255,255,0.05)]"
+                >
+                  <Download className="w-4 h-4" />
+                  DOWNLOAD PDF REPORT
+                </button>
               </div>
             </div>
           )}
