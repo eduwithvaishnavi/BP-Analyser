@@ -25,16 +25,34 @@ export default function DashboardOverlay() {
   }, []);
 
   useGSAP(() => {
-    gsap.from(container.current, {
-      scrollTrigger: {
-        trigger: container.current,
-        start: 'top 85%',
-      },
-      y: 100,
-      opacity: 0,
-      duration: 1,
-      ease: 'power3.out'
+    let mm = gsap.matchMedia();
+
+    // Desktop: Use ScrollTrigger
+    mm.add("(min-width: 769px)", () => {
+      gsap.from(container.current, {
+        scrollTrigger: {
+          trigger: container.current,
+          start: 'top 85%',
+        },
+        y: 100,
+        opacity: 0,
+        duration: 1,
+        ease: 'power3.out'
+      });
     });
+
+    // Mobile: Animate immediately without ScrollTrigger (since it's near the top)
+    mm.add("(max-width: 768px)", () => {
+      gsap.from(container.current, {
+        y: 50,
+        opacity: 0,
+        duration: 1,
+        delay: 0.8,
+        ease: 'power3.out'
+      });
+    });
+
+    return () => mm.revert();
   }, { scope: container });
 
   return (

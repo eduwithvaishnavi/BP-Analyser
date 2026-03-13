@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, HeartPulse, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, HeartPulse, X, Menu } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 
@@ -105,6 +105,7 @@ const featuredPrograms = [
 export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLoggedIn, onInsightsClick }) {
   const container = useRef();
   const [openMenu, setOpenMenu] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useGSAP(() => {
     gsap.from('.nav-item', {
@@ -133,6 +134,7 @@ export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLogged
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
         setOpenMenu(null);
+        setIsMobileMenuOpen(false);
       }
     };
 
@@ -154,7 +156,7 @@ export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLogged
   const isHealthMenuOpen = openMenu === 'health';
   const isWellnessMenuOpen = openMenu === 'Wellness';
   const isFeaturesMenuOpen = openMenu === 'Features';
-  const isAnyMenuOpen = Boolean(openMenu);
+  const isAnyMenuOpen = Boolean(openMenu) || isMobileMenuOpen;
 
   const handleProtectedAction = (action) => {
     if (!isLoggedIn) {
@@ -165,7 +167,7 @@ export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLogged
   };
 
   return (
-    <nav ref={container} className={`fixed top-0 left-0 w-full z-50 px-8 py-5 transition-all text-white ${isAnyMenuOpen ? 'mix-blend-normal' : 'mix-blend-difference'}`}>
+    <nav ref={container} className={`fixed top-0 left-0 w-full z-50 px-8 py-5 transition-all duration-300 text-white ${isMobileMenuOpen ? 'bg-black mix-blend-normal' : isAnyMenuOpen ? 'mix-blend-normal' : 'mix-blend-difference'}`}>
       {isAnyMenuOpen && (
         <div className={`fixed inset-0 top-[72px] backdrop-blur-[3px] ${isHealthMenuOpen ? 'bg-[rgba(71,34,124,0.72)]' : isWellnessMenuOpen ? 'bg-[rgba(255,182,193,0.72)]' : 'bg-[rgba(18,67,145,0.72)]'}`} />
       )}
@@ -173,10 +175,10 @@ export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLogged
       <div className="relative max-w-7xl mx-auto flex items-center justify-between gap-6">
         <div className="nav-item flex items-center gap-2 shrink-0">
           <HeartPulse className="logo-icon w-6 h-6 text-red-500 origin-center drop-shadow-[0_0_8px_rgba(239,68,68,0.6)]" strokeWidth={2.5} />
-          <span className="font-semibold text-xl tracking-tight">BP Analyser</span>
+          <span className="font-semibold text-xl tracking-tight hidden sm:inline">BP Analyser</span>
         </div>
 
-        <div className="hidden lg:flex items-center justify-center absolute left-1/2 -translate-x-1/2 pointer-events-auto nav-item gap-8 font-medium text-[15px] text-[#EBE6DA]/60">
+        <div className="hidden min-[960px]:flex items-center justify-center absolute left-1/2 -translate-x-1/2 pointer-events-auto nav-item gap-4 lg:gap-8 font-medium text-sm lg:text-[15px] text-[#EBE6DA]/60 w-max">
           <button
             onClick={() => handleProtectedAction(() => setOpenMenu((current) => current === 'health' ? null : 'health'))}
             className={`flex items-center gap-1.5 rounded-full px-4 py-2 transition-colors ${isHealthMenuOpen ? 'bg-[#6f42c1] text-white shadow-[0_10px_30px_rgba(111,66,193,0.45)]' : 'hover:bg-white/10 hover:text-white'}`}
@@ -204,14 +206,21 @@ export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLogged
           </button>
         </div>
 
-        <div className="flex items-center gap-6 shrink-0">
+        <div className="flex items-center gap-3 lg:gap-6 shrink-0 z-50">
           {!isLoggedIn ? (
-            <button onClick={() => onLogin()} className="nav-item font-medium text-[15px] text-[#EBE6DA]/80 hover:text-white transition-colors">Login</button>
+            <button onClick={() => onLogin()} className="hidden min-[400px]:block nav-item font-medium text-[15px] text-[#EBE6DA]/80 hover:text-white transition-colors">Login</button>
           ) : (
-             <button onClick={onLogout} className="nav-item font-medium text-[15px] text-[#EBE6DA]/80 hover:text-white transition-colors">Logout</button>
+            <button onClick={onLogout} className="hidden min-[400px]:block nav-item font-medium text-[15px] text-[#EBE6DA]/80 hover:text-white transition-colors">Logout</button>
           )}
-          <button onClick={() => handleProtectedAction(onExploreDashboard)} className="nav-item bg-[#3EB19E] text-white px-5 py-2.5 rounded font-bold hover:bg-[#2c8e7e] transition-colors shadow-lg shadow-[#3EB19E]/20 text-sm">
+          <button onClick={() => handleProtectedAction(onExploreDashboard)} className="nav-item bg-[#3EB19E] text-white px-4 py-2 lg:px-5 lg:py-2.5 rounded font-bold hover:bg-[#2c8e7e] transition-colors shadow-lg shadow-[#3EB19E]/20 text-sm whitespace-nowrap">
             Start Analysis
+          </button>
+
+          <button
+            className="min-[960px]:hidden text-[#EBE6DA] hover:text-white p-1 nav-item"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
@@ -392,6 +401,44 @@ export default function Navbar({ onExploreDashboard, onLogin, onLogout, isLogged
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Mobile Nav Menu */}
+      {isMobileMenuOpen && (
+        <div className="absolute top-full left-0 w-full bg-[#000000] border-t border-white/10 p-6 flex flex-col gap-6 min-[960px]:hidden shadow-2xl animate-fade-in z-[100]">
+          <button
+            onClick={() => { setIsMobileMenuOpen(false); handleProtectedAction(() => setOpenMenu('health')); }}
+            className="text-left font-medium text-lg text-[#EBE6DA]/80 hover:text-white flex justify-between items-center"
+          >
+            Health Conditions <ChevronDown className="w-5 h-5 text-white/50" />
+          </button>
+          <button
+            onClick={() => { setIsMobileMenuOpen(false); handleProtectedAction(() => setOpenMenu('Wellness')); }}
+            className="text-left font-medium text-lg text-[#EBE6DA]/80 hover:text-white flex justify-between items-center"
+          >
+            Wellness <ChevronDown className="w-5 h-5 text-white/50" />
+          </button>
+          <button
+            onClick={() => { setIsMobileMenuOpen(false); handleProtectedAction(() => setOpenMenu('Features')); }}
+            className="text-left font-medium text-lg text-[#EBE6DA]/80 hover:text-white flex justify-between items-center"
+          >
+            Features <ChevronDown className="w-5 h-5 text-white/50" />
+          </button>
+          <button
+            onClick={() => { setIsMobileMenuOpen(false); handleProtectedAction(onExploreDashboard); }}
+            className="text-left font-medium text-lg text-[#EBE6DA]/80 hover:text-white"
+          >
+            Dashboard
+          </button>
+
+          <div className="h-px bg-white/10 my-1" />
+
+          {!isLoggedIn ? (
+            <button onClick={() => { setIsMobileMenuOpen(false); onLogin(); }} className="text-left font-medium text-lg text-[#EBE6DA]/80 hover:text-white">Login</button>
+          ) : (
+            <button onClick={() => { setIsMobileMenuOpen(false); onLogout(); }} className="text-left font-medium text-lg text-[#EBE6DA]/80 hover:text-white">Logout</button>
+          )}
         </div>
       )}
     </nav>
