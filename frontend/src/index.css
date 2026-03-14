@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+
+@theme {
+  --color-primary-900: #0a0e1a;
+  --color-primary-800: #141b2d;
+  --color-accent-teal: #14b8a6;
+  --color-accent-blue: #3b82f6;
+  --font-serif: "Playfair Display", serif;
+}
+
+:root {
+  background-color: #0a0e1a;
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.5rem;
+}
+
+.neon-border {
+  box-shadow: 0 0 15px rgba(20, 184, 166, 0.2);
+}
+
+.input-field {
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: #0a0e1a;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.input-field option {
+  background-color: #ffffff;
+  color: #0a0e1a;
+}
+
+.input-field:focus {
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+  outline: none;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #14b8a6, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
